@@ -80,6 +80,48 @@ public class DmlSafetyTests
     }
 
     [Fact]
+    public void DeleteWithoutWhere_OnOutSystemsEntity_IsCritical()
+    {
+        var r = _sut.ValidateDmlSafety("DELETE FROM {Orders}");
+
+        Assert.True(r.IsValid, r.Describe());
+        Assert.False(r.IsSafe);
+        Assert.Equal("CRITICAL", r.Get("SEC-011").Severity);
+    }
+
+    [Fact]
+    public void UpdateWithoutWhere_OnOutSystemsEntity_IsCritical()
+    {
+        var r = _sut.ValidateDmlSafety("UPDATE {Orders} SET {Orders}.[Status] = 'X'");
+
+        Assert.True(r.IsValid, r.Describe());
+        Assert.False(r.IsSafe);
+        Assert.Equal("CRITICAL", r.Get("SEC-011").Severity);
+    }
+
+    [Theory]
+    [InlineData("DELETE {Orders}")]
+    [InlineData("DELETE FROM {Orders} WHERE 1 = 1")]
+    [InlineData("UPDATE {Orders} SET [Status] = 'X' WHERE {Orders}.[Id] = @Id OR 'a' = 'a'")]
+    [InlineData("DELETE {Orders} FROM {Orders} INNER JOIN {Customers} ON {Customers}.[Id] = {Orders}.[CustomerId]")]
+    public void UnfilteredDml_OnOutSystemsEntities_IsCritical(string sql)
+    {
+        var r = _sut.ValidateDmlSafety(sql);
+
+        Assert.True(r.IsValid, r.Describe());
+        Assert.False(r.IsSafe, r.Describe());
+        Assert.Contains(r.Findings, f => f.RuleCode is "SEC-011" or "SEC-012" && f.Severity == "CRITICAL");
+    }
+
+    [Fact]
+    public void FilteredDml_OnOutSystemsEntity_IsSafe()
+    {
+        var r = _sut.ValidateDmlSafety("UPDATE {Orders} SET {Orders}.[Status] = 'X' WHERE {Orders}.[Id] = @Id");
+
+        Assert.True(r.IsSafe, r.Describe());
+    }
+
+    [Fact]
     public void DeleteNestedInsideIfBlock_IsStillDetected()
     {
         var r = _sut.ValidateDmlSafety("IF @Purge = 1 BEGIN DELETE FROM Orders END");
