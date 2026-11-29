@@ -1,0 +1,33 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SqlValidator</RootNamespace>
+    <AssemblyName>SqlValidator</AssemblyName>
+    <Version>1.0.0</Version>
+    <Description>AST-based SQL security, injection prevention, DML safety, and performance analyzer for OutSystems ODC.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Keep the ODC package flat: no localized satellite-assembly sub-folders. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
+    <PackageReference Include="Microsoft.SqlServer.TransactSql.ScriptDom" Version="180.154.0" />
+    <PackageReference Include="OutSystems.ExternalLibraries.SDK" Version="1.7.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Manifest name must match IconResourceName in [OSInterface]. -->
+    <EmbeddedResource Include="resources\icon.png" LogicalName="SqlValidator.resources.icon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SqlValidator.Tests" />
+  </ItemGroup>
+
+</Project>

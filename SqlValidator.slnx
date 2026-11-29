@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SqlValidator.Tests/SqlValidator.Tests.csproj" />
+  <Project Path="SqlValidator/SqlValidator.csproj" />
+</Solution>
